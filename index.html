@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ OLIMPÍADA DE ENIGMAS // MATRIZ EVOLUTIVA ⚡</title>
+    <style>
+        /* ==========================================================================
+           ESTILO TERMINAL NEON RETRO (ANTI-IA SYSTEM) + RESPONSIVIDADE TOTAL
+           ========================================================================== */
+        :root {
+            --bg-main: #0a0a12;
+            --surface: #121224;
+            --border-color: #26264d;
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-pink: #ff007f;
+            --neon-yellow: #ffdf00;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-mono);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: 
+                linear-gradient(rgba(18, 18, 36, 0.5) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(18, 18, 36, 0.5) 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px; /* Reduzido para poupar espaço em telas pequenas */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--surface);
+            border: 2px solid var(--border-color);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+            padding: 25px 15px; /* Padding dinâmico */
+            position: relative;
+        }
+
+        /* Cantos estéticos */
+        .container::before, .container::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border: 3px solid var(--neon-blue);
+        }
+        .container::before { top: -3px; left: -3px; border-right: 0; border-bottom: 0; }
+        .container::after { bottom: -3px; right: -3px; border-left: 0; border-top: 0; }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        h1 {
+            font-size: 1.5rem; /* Ajustado para mobile por padrão */
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--neon-pink);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        p {
+            line-height: 1.5;
+            margin-bottom: 15px;
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], input[type="number"] {
+            background: #05050a;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            color: var(--neon-blue);
+            font-size: 1rem;
+            outline: none;
+            border-radius: 0;
+            transition: all 0.2s ease;
+            width: 100%; /* Ocupa a largura total em ecrãs pequenos */
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+            padding: 12px 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            background: var(--neon-blue);
+            color: var(--bg-main);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+        .btn:disabled {
+            border-color: var(--border-color) !important;
+            color: var(--text-muted) !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            cursor: not-allowed;
+        }
+
+        .btn-back { border-color: var(--text-muted); color: var(--text-muted); align-self: flex-start; margin-bottom: 20px; }
+        .btn-back:hover { background: var(--text-muted); color: var(--bg-main); box-shadow: none; }
+
+        /* Painel Superior (Hub) Responsivo */
+        .hub-header {
+            display: flex;
+            flex-direction: column; /* Empilha em telas pequenas */
+            gap: 15px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .hub-header > div {
+            text-align: left !important;
+        }
+        
+        .station-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Uma coluna por padrão no mobile */
+            gap: 12px;
+        }
+
+        .station-card {
+            background: #0a0a14;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .station-card:hover {
+            border-color: var(--neon-blue);
+            background: #121228;
+        }
+        .station-card h3 { color: var(--neon-yellow); margin-bottom: 5px; font-size: 1rem; }
+        .station-card p { font-size: 0.8rem; margin: 0; color: var(--text-muted); }
+        
+        .station-card.completed { border-color: var(--neon-green); pointer-events: none; opacity: 0.6; }
+        .station-card.completed h3 { color: var(--neon-green); text-decoration: line-through; }
+
+        .feedback {
+            padding: 12px;
+            margin-top: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+            display: none;
+            font-size: 0.85rem;
+            word-break: break-word;
+        }
+        .feedback.success { display: block; color: var(--neon-green); border-color: var(--neon-green); background: rgba(57, 255, 20, 0.05); }
+        .feedback.error { display: block; color: var(--neon-pink); border-color: var(--neon-pink); background: rgba(255, 0, 127, 0.05); }
+
+        .display-box {
+            background: #05050a;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            font-size: 1.2rem;
+            color: var(--neon-blue);
+            text-align: center;
+            width: 100%;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            word-break: break-word; /* Evita quebra de layout com textos longos */
+        }
+
+        /* Flexibilidade para os campos de submissão lado a lado */
+        .input-group {
+            display: flex;
+            width: 100%;
+            gap: 10px;
+        }
+        .input-group input {
+            flex: 1;
+        }
+
+        /* Grade do Sudoku Adaptável para Telas Pequenas */
+        .sudoku-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 13vw); /* Usa a largura da viewport para diminuir no telemóvel */
+            grid-template-rows: repeat(4, 13vw);
+            gap: 4px; 
+            margin: 15px auto;
+            justify-content: center;
+            max-width: 260px; /* Impede de crescer excessivamente em computadores */
+            max-height: 260px;
+        }
+        .sudoku-cell { 
+            width: 100%; 
+            height: 100%; 
+            text-align: center; 
+            font-size: 1.2rem; 
+            border: 1px solid var(--border-color); 
+            background: #05050a; 
+            color: var(--neon-yellow); 
+            font-weight: bold;
+            padding: 0;
+            box-sizing: border-box; 
+            border-radius: 0;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+        .sudoku-cell::-webkit-outer-spin-button,
+        .sudoku-cell::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .sudoku-cell:disabled { color: var(--text-muted); background: #0c0c18; }
+
+        /* Estação 3: Linhas de associação flexíveis */
+        .connect-container { display: flex; flex-direction: column; width: 100%; gap: 12px; margin-bottom: 15px; }
+        .connect-row { 
+            display: flex; 
+            flex-direction: column; /* Empilha texto e select no mobile */
+            gap: 8px;
+            align-items: flex-start; 
+            background: #05050a; 
+            border: 1px solid var(--border-color); 
+            padding: 12px; 
+        }
+        .connect-row span { font-size: 0.9rem; color: var(--neon-blue); }
+        .connect-row select { 
+            background: var(--surface); 
+            border: 1px solid var(--border-color); 
+            color: var(--text-main); 
+            padding: 10px; 
+            font-family: var(--font-mono); 
+            outline: none; 
+            width: 100%;
+            font-size: 0.85rem;
+        }
+
+        /* Estação 4: Lista de Opções */
+        .options-list { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 15px; }
+        .opt-btn { 
+            background: #05050a; 
+            border: 1px solid var(--border-color); 
+            color: var(--text-main); 
+            padding: 12px; 
+            text-align: left; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        .opt-btn:hover { border-color: var(--neon-pink); color: var(--neon-pink); }
+
+        /* ==========================================================================
+           MEDIA QUERIES - UPGRADES PARA TELAS GRANDES (TABLETS/DESKTOP)
+           ========================================================================== */
+        @media (min-width: 600px) {
+            .container { padding: 35px; }
+            h1 { font-size: 2rem; letter-spacing: 4px; }
+            p { font-size: 1rem; }
+            
+            .hub-header { 
+                flex-direction: row; 
+                justify-content: space-between; 
+                align-items: center;
+            }
+            .hub-header div:nth-child(2) { text-align: center !important; }
+            .hub-header div:nth-child(3) { text-align: right !important; }
+            
+            .station-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
+            .station-card h3 { font-size: 1.1rem; }
+            
+            .connect-row { flex-direction: row; justify-content: space-between; align-items: center; }
+            .connect-row select { width: auto; max-width: 60%; }
+
+            .sudoku-grid {
+                grid-template-columns: repeat(4, 55px);
+                grid-template-rows: repeat(4, 55px);
+                gap: 6px;
+            }
+            .sudoku-cell { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <section id="screen-welcome" class="screen active">
+            <h1>// SYSTEM_INIT: OLIMPÍADA V10</h1>
+            <p>CONexão de Segurança Operacional. A sua equipa terá de superar 10 níveis sequenciais. Cada nível possui 5 estações criptográficas dinâmicas.</p>
+            <div style="display: flex; flex-direction: column; gap: 15px; max-width: 400px; margin: 20px auto 0 auto; width: 100%;">
+                <input type="text" id="team-name" placeholder="ID_DA_EQUIPE" autocomplete="off">
+                <button class="btn" id="btn-start">INICIAR CONEXÃO</button>
+            </div>
+        </section>
+
+        <section id="screen-hub" class="screen">
+            <div class="hub-header">
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">HOST_NODE:</span>
+                    <h2 id="display-team" style="margin: 0; color: var(--neon-blue);">---</h2>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">NÍVEL_ATUAL:</span>
+                    <h2 id="display-level" style="margin: 0; color: var(--neon-yellow);">LEVEL 01/10</h2>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">SCORE_NET:</span>
+                    <h2 id="display-score" style="margin: 0; color: var(--neon-green);">0000 PTS</h2>
+                </div>
+            </div>
+            <p id="hub-instructions">// RESOLVA AS 5 ESTAÇÕES ABAIXO PARA UPGRADAR PARA O PRÓXIMO NÍVEL:</p>
+            <div class="station-grid">
+                <div class="station-card" id="card-1" onclick="game.loadStation(1)">
+                    <h3>[ESTAÇÃO_01]</h3>
+                    <p>Sequências Numéricas</p>
+                </div>
+                <div class="station-card" id="card-2" onclick="game.loadStation(2)">
+                    <h3>[ESTAÇÃO_02]</h3>
+                    <p>Matriz Sudoku 4x4</p>
+                </div>
+                <div class="station-card" id="card-3" onclick="game.loadStation(3)">
+                    <h3>[ESTAÇÃO_03]</h3>
+                    <p>Associação Topológica</p>
+                </div>
+                <div class="station-card" id="card-4" onclick="game.loadStation(4)">
+                    <h3>[ESTAÇÃO_04]</h3>
+                    <p>Silogismos Decisórios</p>
+                </div>
+                <div class="station-card" id="card-5" onclick="game.loadStation(5)">
+                    <h3>[ESTAÇÃO_05]</h3>
+                    <p>Paradoxos Aritméticos</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-game" class="screen">
+            <button class="btn btn-back" onclick="game.showHub()">[← VOLTAR]</button>
+            <h2 id="game-title">SUBMÓDULO</h2>
+            <p id="game-desc"></p>
+            
+            <div id="game-arena" style="display: flex; flex-direction: column; align-items: center; width: 100%;"></div>
+
+            <div id="game-feedback" class="feedback"></div>
+        </section>
+
+        <section id="screen-victory" class="screen">
+            <h1 style="color: var(--neon-green); text-shadow: 0 0 15px var(--neon-green);">🏆 VITÓRIA ABSOLUTA 🏆</h1>
+            <p style="text-align: center; font-size: 1.1rem;">SISTEMA COMPLETAMENTE DESCRIPTOGRAFADO!</p>
+            <div class="display-box" style="border-color: var(--neon-green); color: var(--neon-green); margin: 20px 0; font-size: 1rem; line-height: 1.6;">
+                EQUIPE: <span id="vic-team" style="color: white;">---</span><br>
+                PONTUAÇÃO FINAL: <span id="vic-score">0000</span> PTS
+            </div>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem;">Todas as 50 subestações de dados do Nível 1 ao Nível 10 foram validadas.</p>
+            <button class="btn" onclick="window.location.reload()" style="margin: 20px auto 0 auto; display: block;">REINICIAR MATRIZ</button>
+        </section>
+
+    </div>
+
+    <script>
+        class Engine {
+            constructor() {
+                this.team = "";
+                this.score = 0;
+                this.currentLevel = 1;
+                this.solvedInCurrentLevel = new Set();
+                this.currentStation = null;
+                this.currentAnswer = null;
+
+                this.init();
+            }
+
+            init() {
+                document.getElementById('btn-start').onclick = () => {
+                    const val = document.getElementById('team-name').value.trim();
+                    if(val) {
+                        this.team = val.toUpperCase();
+                        document.getElementById('display-team').textContent = this.team;
+                        this.showHub();
+                    } else {
+                        alert("ACESSO NEGADO: INSIRA O ID DA EQUIPE.");
+                    }
+                };
+            }
+
+            showHub() {
+                document.getElementById('display-score').textContent = String(this.score).padStart(4, '0') + " PTS";
+                document.getElementById('display-level').textContent = `LEVEL ${String(this.currentLevel).padStart(2, '0')}/10`;
+                
+                for(let i = 1; i <= 5; i++) {
+                    const card = document.getElementById(`card-${i}`);
+                    if(this.solvedInCurrentLevel.has(i)) {
+                        card.classList.add('completed');
+                    } else {
+                        card.classList.remove('completed');
+                    }
+                }
+
+                if(this.solvedInCurrentLevel.size === 5) {
+                    if(this.currentLevel < 10) {
+                        this.currentLevel++;
+                        this.solvedInCurrentLevel.clear();
+                        alert(`💥 EXCELENTE! NÍVEL ${this.currentLevel - 1} EXPULSO. ENTRANDO NO NÍVEL ${this.currentLevel}! DESAFIOS ATUALIZADOS.`);
+                        this.showHub();
+                        return;
+                    } else {
+                        this.triggerEndGame();
+                        return;
+                    }
+                }
+
+                this.changeScreen('hub');
+            }
+
+            changeScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const targetScreen = document.getElementById(`screen-${id}`);
+                if (targetScreen) targetScreen.classList.add('active');
+            }
+
+            loadStation(id) {
+                this.currentStation = id;
+                const arena = document.getElementById('game-arena');
+                const fb = document.getElementById('game-feedback');
+                arena.innerHTML = '';
+                fb.style.display = 'none';
+                fb.className = 'feedback';
+                
+                this.changeScreen('game');
+                this.generateChallenge(id, arena);
+            }
+
+            validate(userAns) {
+                const fb = document.getElementById('game-feedback');
+                let isCorrect = false;
+
+                if(typeof this.currentAnswer === 'string') {
+                    isCorrect = userAns.trim().toLowerCase() === this.currentAnswer.trim().toLowerCase();
+                } else {
+                    isCorrect = parseInt(userAns) === this.currentAnswer;
+                }
+
+                fb.style.display = 'block';
+
+                if(isCorrect) {
+                    if(!this.solvedInCurrentLevel.has(this.currentStation)) {
+                        this.solvedInCurrentLevel.add(this.currentStation);
+                        this.score += 100 * this.currentLevel;
+                    }
+                    fb.textContent = `✔ NÍVEL ${this.currentLevel} COMPATÍVEL. CÓDIGO ACEITO!`;
+                    fb.className = "feedback success";
+                    document.getElementById('game-arena').querySelectorAll('input, button, select').forEach(el => el.disabled = true);
+                } else {
+                    fb.textContent = "❌ ERRO DE PARIDADE. SEQUÊNCIA CORROMPIDA.";
+                    fb.className = "feedback error";
+                }
+            }
+
+            triggerEndGame() {
+                document.getElementById('vic-team').textContent = this.team;
+                document.getElementById('vic-score').textContent = String(this.score).padStart(4, '0');
+                this.changeScreen('victory');
+            }
+
+            generateChallenge(id, arena) {
+                const lvl = this.currentLevel;
+
+                if (id === 1) {
+                    document.getElementById('game-title').textContent = `[LVL ${lvl}] SEQUÊNCIAS DE FLUXO`;
+                    document.getElementById('game-desc').textContent = "Calcule e introduza o próximo valor da matriz numérica.";
+                    
+                    const types = ['pa', 'pg', 'fib', 'quad'];
+                    const chosenType = types[Math.floor(Math.random() * types.length)];
+                    let seq = [], next;
+
+                    if(chosenType === 'pa') {
+                        const start = Math.floor(Math.random() * 20) + (lvl * 5);
+                        const step = Math.floor(Math.random() * 10) + lvl;
+                        for(let i=0; i<5; i++) seq.push(start + i * step);
+                        next = start + 5 * step;
+                    } else if(chosenType === 'pg') {
+                        const start = Math.floor(Math.random() * 3) + 2;
+                        const ratio = Math.floor(Math.random() * 2) + 2;
+                        for(let i=0; i<4; i++) seq.push(start * Math.pow(ratio, i));
+                        next = start * Math.pow(ratio, 4);
+                    } else if(chosenType === 'fib') {
+                        const start = Math.floor(Math.random() * 5) + lvl;
+                        seq = [start, start + lvl];
+                        for(let i=2; i<6; i++) seq.push(seq[i-1] + seq[i-2]);
+                        next = seq[seq.length-1] + seq[seq.length-2];
+                    } else {
+                        const shift = Math.floor(Math.random() * 10) + lvl;
+                        for(let i=1; i<=5; i++) seq.push((i * i) + shift);
+                        next = (6 * 6) + shift;
+                    }
+
+                    this.currentAnswer = next;
+                    arena.innerHTML = `
+                        <div class="display-box">${seq.join(', ')}, [ ? ]</div>
+                        <div class="input-group">
+                            <input type="number" id="ans-1" placeholder="INPUT">
+                            <button class="btn" onclick="game.validate(document.getElementById('ans-1').value)">SUBMETER</button>
+                        </div>
+                    `;
+                }
+
+                if (id === 2) {
+                    document.getElementById('game-title').textContent = `[LVL ${lvl}] MATRIZ SUDOKU 4x4`;
+                    document.getElementById('game-desc').textContent = "Complete a matriz de redundância com algarismos de 1 a 4.";
+                    
+                    const rawSolutions = [
+                        [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]],
+                        [[4,3,2,1],[1,2,4,3],[3,4,1,2],[2,1,3,4]],
+                        [[2,4,1,3],[1,3,4,2],[4,2,3,1],[3,1,2,4]],
+                        [[3,1,2,4],[4,2,3,1],[1,3,4,2],[2,4,1,3]]
+                    ];
+                    const selectedMatrix = rawSolutions[Math.floor(Math.random() * rawSolutions.length)];
+                    const grid = document.createElement('div');
+                    grid.className = 'sudoku-grid';
+
+                    const hideChance = 0.3 + (lvl * 0.05); 
+
+                    selectedMatrix.forEach((row, r) => {
+                        row.forEach((val, c) => {
+                            const cell = document.createElement('input');
+                            cell.className = 'sudoku-cell';
+                            cell.type = 'number';
+                            cell.dataset.r = r;
+                            cell.dataset.c = c;
+                            cell.dataset.real = val;
+
+                            if(Math.random() > hideChance) {
+                                cell.value = val;
+                                cell.disabled = true;
+                            }
+                            grid.appendChild(cell);
+                        });
+                    });
+
+                    arena.appendChild(grid);
+                    const b = document.createElement('button');
+                    b.className = 'btn';
+                    b.style.marginTop = "10px";
+                    b.textContent = "VERIFICAR MATRIZ";
+                    b.onclick = () => {
+                        let pass = true;
+                        grid.querySelectorAll('.sudoku-cell').forEach(input => {
+                            if(input.value !== input.dataset.real) pass = false;
+                        });
+                        this.currentAnswer = pass ? "ok" : "fail";
+                        this.validate("ok");
+                    };
+                    arena.appendChild(b);
+                }
+
+                if (id === 3) {
+                    document.getElementById('game-title').textContent = `[LVL ${lvl}] COMPILADOR TOPOLÓGICO`;
+                    document.getElementById('game-desc').textContent = "Faça a correlação perfeita entre as definições e as suas respostas.";
+                    
+                    const pool = [
+                        { name: "Ângulo Agudo", prop: "Menor que 90°" },
+                        { name: "Ângulo Obtuso", prop: "Maior que 90°" },
+                        { name: "Triângulo Equilátero", prop: "3 lados iguais" },
+                        { name: "Pentágono", prop: "Possui 5 vértices" },
+                        { name: "Círculo", prop: "0 vértices e lados" },
+                        { name: "Retângulo", prop: "Lados opostos iguais" },
+                        { name: "Dodecágono", prop: "Possui 12 lados" },
+                        { name: "Triângulo Escaleno", prop: "Todos os lados diferentes" }
+                    ];
+                    
+                    const shuffled = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+                    
+                    let html = `<div class="connect-container">`;
+                    shuffled.forEach((item) => {
+                        html += `
+                            <div class="connect-row">
+                                <span>${item.name}</span>
+                                <select class="tangram-sel" data-correct="${item.prop}">
+                                    <option value="">-- SELECIONE VALOR --</option>
+                                    ${pool.map(p => `<option value="${p.prop}">${p.prop}</option>`).join('')}
+                                </select>
+                            </div>
+                        `;
+                    });
+                    html += `</div><button class="btn" id="btn-check-3" style="width:100%">RECOMPILAR</button>`;
+                    arena.innerHTML = html;
+
+                    document.getElementById('btn-check-3').onclick = () => {
+                        let allOk = true;
+                        arena.querySelectorAll('.tangram-sel').forEach(select => {
+                            if(select.value !== select.dataset.correct) allOk = false;
+                        });
+                        this.currentAnswer = allOk ? "pass" : "fail";
+                        this.validate("pass");
+                    };
+                }
+
+                if (id === 4) {
+                    document.getElementById('game-title').textContent = `[LVL ${lvl}] ALGORITMOS DE SILOGISMO`;
+                    document.getElementById('game-desc').textContent = "Resolva o dilema binário apontando a resposta exata.";
+
+                    const sets = [["Terminal X", "Terminal Y", "Terminal Z"], ["Nó Alfa", "Nó Beta", "Nó Gama"], ["Carlos", "Daniel", "Eduardo"]];
+                    const token = sets[Math.floor(Math.random() * sets.length)];
+                    
+                    const riddles = [
+                        {
+                            text: `Se ${token[0]} consome mais energia que ${token[1]}, e ${token[1]} consome mais que ${token[2]}. Qual é o nó mais eficiente (consome menos)?`,
+                            ans: token[2], options: [token[0], token[1], token[2]]
+                        },
+                        {
+                            text: `Um erro crítico ocorreu. ${token[0]} diz: '${token[1]} causou o erro'. ${token[1]} diz: '${token[2]} é inocente'. Sabendo que o culpado sempre mente e os inocentes dizem a verdade, quem é o culpado?`,
+                            ans: token[1], options: [token[0], token[1], token[2]]
+                        },
+                        {
+                            text: `${token[0]} terminou um processamento antes de ${token[1]}. ${token[2]} terminou depois de ${token[1]}. Quem finalizou em segundo lugar?`,
+                            ans: token[1], options: [token[0], token[1], token[2]]
+                        }
+                    ];
+
+                    const picked = riddles[Math.floor(Math.random() * riddles.length)];
+                    this.currentAnswer = picked.ans;
+
+                    let html = `<div class="display-box" style="font-size:1rem; text-align:left; line-height:1.4;">${picked.text}</div>`;
+                    html += `<div class="options-list">`;
+                    picked.options.forEach(opt => {
+                        html += `<button class="opt-btn" onclick="game.validate('${opt}')">> ${opt}</button>`;
+                    });
+                    html += `</div>`;
+                    arena.innerHTML = html;
+                }
+
+                if (id === 5) {
+                    document.getElementById('game-title').textContent = `[LVL ${lvl}] PRIORIDADE ARITMÉTICA`;
+                    document.getElementById('game-desc').textContent = "Compute a equação respeitando as ordens aritméticas de execução.";
+
+                    const n1 = Math.floor(Math.random() * 8) + 2;
+                    const n2 = Math.floor(Math.random() * 6) + 2;
+                    const n3 = Math.floor(Math.random() * 5) + 1;
+                    const bonus = lvl * 2;
+                    
+                    const isType1 = Math.random() > 0.5;
+                    let expStr, calcResult;
+
+                    if(isType1) {
+                        expStr = `${bonus} + ${n1} x ${n2} - ${n3}`;
+                        calcResult = bonus + (n1 * n2) - n3;
+                    } else {
+                        expStr = `${n1} x ${n2} + ${bonus} x ${n3}`;
+                        calcResult = (n1 * n2) + (bonus * n3);
+                    }
+
+                    this.currentAnswer = calcResult;
+                    arena.innerHTML = `
+                        <div class="display-box">LOG_OUTPUT: ${expStr}</div>
+                        <div class="input-group">
+                            <input type="number" id="ans-5" placeholder="RESULTADO">
+                            <button class="btn" onclick="game.validate(document.getElementById('ans-5').value)">INJETAR</button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        let game;
+        document.addEventListener("DOMContentLoaded", () => {
+            game = new Engine();
+        });
+    </script>
+</body>
+</html>
